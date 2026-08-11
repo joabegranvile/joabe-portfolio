@@ -382,6 +382,7 @@ class _TerminalCardState extends State<_TerminalCard>
   int _typedChars = 0;
   int _outputLines = 0;
   bool _waiting = false;
+  final List<_TerminalEntry> _history = [];
 
   _TerminalCommand get _current => _commands[_commandIndex];
 
@@ -416,17 +417,28 @@ class _TerminalCardState extends State<_TerminalCard>
       if (_outputLines < _current.output.length) {
         _outputLines++;
         if (_outputLines == _current.output.length) {
-          // Pause after showing output before next command.
-          _waiting = true;
-          _pauseTimer = Timer(const Duration(milliseconds: 2200), () {
-            if (!mounted) return;
-            setState(() {
-              _commandIndex = (_commandIndex + 1) % _commands.length;
-              _typedChars = 0;
-              _outputLines = 0;
-              _waiting = false;
+          // Command finished: keep it in history and move to the next one.
+          _history.add(
+            _TerminalEntry(_current.command, List.of(_current.output)),
+          );
+          _commandIndex++;
+          if (_commandIndex >= _commands.length) {
+            // Reached the end: pause, clear history, restart the loop.
+            _waiting = true;
+            _pauseTimer = Timer(const Duration(milliseconds: 3000), () {
+              if (!mounted) return;
+              setState(() {
+                _history.clear();
+                _commandIndex = 0;
+                _typedChars = 0;
+                _outputLines = 0;
+                _waiting = false;
+              });
             });
-          });
+          } else {
+            _typedChars = 0;
+            _outputLines = 0;
+          }
         }
       }
     });
@@ -440,8 +452,6 @@ class _TerminalCardState extends State<_TerminalCard>
         ? AppColors.textSecondary
         : LightColors.textSecondary;
     final accent = widget.isDark ? AppColors.accent : LightColors.accent;
-
-    final typed = _current.command.substring(0, _typedChars);
 
     return Transform.rotate(
       angle: -0.02 * math.pi,
@@ -478,32 +488,32 @@ class _TerminalCardState extends State<_TerminalCard>
               ],
             ),
             const SizedBox(height: 20),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  '➜ ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: accent,
-                    fontWeight: FontWeight.w700,
+            for (final entry in _history) ...[
+              _PromptLine(
+                command: entry.command,
+                accent: accent,
+                blink: _blink,
+                showCursor: false,
+              ),
+              for (final line in entry.output)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 6),
+                  child: Text(
+                    line,
+                    style: TextStyle(fontSize: 14, color: secondary),
                   ),
                 ),
-                Text(
-                  typed,
-                  style: const TextStyle(fontSize: 14),
-                ),
-                const SizedBox(width: 2),
-                FadeTransition(
-                  opacity: _blink,
-                  child: Container(width: 9, height: 18, color: accent),
-                ),
-              ],
+              const SizedBox(height: 6),
+            ],
+            _PromptLine(
+              command: _current.command.substring(0, _typedChars),
+              accent: accent,
+              blink: _blink,
+              showCursor: true,
             ),
-            const SizedBox(height: 12),
             for (var i = 0; i < _outputLines; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(left: 4, bottom: 6),
                 child: Text(
                   _current.output[i],
                   style: TextStyle(fontSize: 14, color: secondary),
@@ -514,6 +524,55 @@ class _TerminalCardState extends State<_TerminalCard>
       ),
     );
   }
+}
+
+class _PromptLine extends StatelessWidget {
+  final String command;
+  final Color accent;
+  final Animation<double> blink;
+  final bool showCursor;
+
+  const _PromptLine({
+    required this.command,
+    required this.accent,
+    required this.blink,
+    required this.showCursor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            '➜ ',
+            style: TextStyle(
+              fontSize: 14,
+              color: accent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(command, style: const TextStyle(fontSize: 14)),
+          if (showCursor) ...[
+            const SizedBox(width: 2),
+            FadeTransition(
+              opacity: blink,
+              child: Container(width: 9, height: 18, color: accent),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TerminalEntry {
+  final String command;
+  final List<String> output;
+
+  const _TerminalEntry(this.command, this.output);
 }
 
 class _TerminalCommand {
