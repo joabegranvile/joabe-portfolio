@@ -71,8 +71,8 @@ class ContactSection extends StatelessWidget {
                     _ContactItem(
                       icon: Icons.work_outline,
                       label: 'LinkedIn',
-                      value: 'linkedin.com/in/joabegranvile',
-                      url: 'https://linkedin.com/in/joabegranvile',
+                      value: 'linkedin.com/in/joabe-granvile',
+                      url: 'https://linkedin.com/in/joabe-granvile',
                       onTap: _open,
                     ),
                   ];
