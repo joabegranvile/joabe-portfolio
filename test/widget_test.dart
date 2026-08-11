@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:joabe_portfolio/main.dart';
@@ -15,5 +14,9 @@ void main() {
 
     expect(find.text('Joabe Granvile'), findsOneWidget);
     expect(find.text('jg.dev'), findsOneWidget);
+
+    // Unmount the tree so the terminal loop cancels its timers.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
   });
 }

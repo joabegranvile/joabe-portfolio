@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -361,21 +362,74 @@ class _TerminalCard extends StatefulWidget {
 
 class _TerminalCardState extends State<_TerminalCard>
     with SingleTickerProviderStateMixin {
+  static const _commands = <_TerminalCommand>[
+    _TerminalCommand('whoami', ['joabe.granvile — backend engineer']),
+    _TerminalCommand('cat stack.txt', [
+      'TS · Node · NestJS · PostgreSQL · Redis',
+      'Docker · K8s · GCP · Terraform',
+    ]),
+    _TerminalCommand('ls ~/projects', [
+      'microsservices  nest-graphql  terraform-study',
+    ]),
+    _TerminalCommand('git status', ['✓ working on distributed systems']),
+  ];
+
   late final AnimationController _blink;
+  Timer? _timer;
+  Timer? _pauseTimer;
+
+  int _commandIndex = 0;
+  int _typedChars = 0;
+  int _outputLines = 0;
+  bool _waiting = false;
+
+  _TerminalCommand get _current => _commands[_commandIndex];
 
   @override
   void initState() {
     super.initState();
     _blink = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 800),
     )..repeat(reverse: true);
+    _timer = Timer.periodic(const Duration(milliseconds: 45), (_) => _tick());
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
+    _pauseTimer?.cancel();
     _blink.dispose();
     super.dispose();
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    setState(() {
+      if (_waiting) return;
+
+      if (_typedChars < _current.command.length) {
+        _typedChars++;
+        return;
+      }
+
+      if (_outputLines < _current.output.length) {
+        _outputLines++;
+        if (_outputLines == _current.output.length) {
+          // Pause after showing output before next command.
+          _waiting = true;
+          _pauseTimer = Timer(const Duration(milliseconds: 2200), () {
+            if (!mounted) return;
+            setState(() {
+              _commandIndex = (_commandIndex + 1) % _commands.length;
+              _typedChars = 0;
+              _outputLines = 0;
+              _waiting = false;
+            });
+          });
+        }
+      }
+    });
   }
 
   @override
@@ -386,6 +440,8 @@ class _TerminalCardState extends State<_TerminalCard>
         ? AppColors.textSecondary
         : LightColors.textSecondary;
     final accent = widget.isDark ? AppColors.accent : LightColors.accent;
+
+    final typed = _current.command.substring(0, _typedChars);
 
     return Transform.rotate(
       angle: -0.02 * math.pi,
@@ -422,39 +478,8 @@ class _TerminalCardState extends State<_TerminalCard>
               ],
             ),
             const SizedBox(height: 20),
-            _Line(prefix: '➜', prompt: 'whoami', color: accent),
-            const SizedBox(height: 6),
-            Text(
-              'joabe.granvile — backend engineer',
-              style: TextStyle(fontSize: 14, color: secondary),
-            ),
-            const SizedBox(height: 12),
-            _Line(prefix: '➜', prompt: 'cat stack.txt', color: accent),
-            const SizedBox(height: 6),
-            Text(
-              'TS · Node · NestJS · PostgreSQL · Redis',
-              style: TextStyle(fontSize: 14, color: secondary),
-            ),
-            Text(
-              'Docker · K8s · GCP · Terraform',
-              style: TextStyle(fontSize: 14, color: secondary),
-            ),
-            const SizedBox(height: 12),
-            _Line(prefix: '➜', prompt: 'ls ~/projects', color: accent),
-            const SizedBox(height: 6),
-            Text(
-              'microsservices  nest-graphql  terraform-study',
-              style: TextStyle(fontSize: 14, color: secondary),
-            ),
-            const SizedBox(height: 12),
-            _Line(prefix: '➜', prompt: 'git status', color: accent),
-            const SizedBox(height: 6),
-            Text(
-              '✓ working on distributed systems',
-              style: TextStyle(fontSize: 14, color: secondary),
-            ),
-            const SizedBox(height: 12),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   '➜ ',
@@ -464,17 +489,38 @@ class _TerminalCardState extends State<_TerminalCard>
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                Text(
+                  typed,
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(width: 2),
                 FadeTransition(
                   opacity: _blink,
                   child: Container(width: 9, height: 18, color: accent),
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < _outputLines; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  _current.output[i],
+                  style: TextStyle(fontSize: 14, color: secondary),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+class _TerminalCommand {
+  final String command;
+  final List<String> output;
+
+  const _TerminalCommand(this.command, this.output);
 }
 
 class _Dot extends StatelessWidget {
@@ -487,36 +533,6 @@ class _Dot extends StatelessWidget {
       width: 12,
       height: 12,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
-}
-
-class _Line extends StatelessWidget {
-  final String prefix;
-  final String prompt;
-  final Color color;
-
-  const _Line({
-    required this.prefix,
-    required this.prompt,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '$prefix ',
-          style: TextStyle(
-            fontSize: 14,
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        Text(prompt, style: const TextStyle(fontSize: 14)),
-      ],
     );
   }
 }
