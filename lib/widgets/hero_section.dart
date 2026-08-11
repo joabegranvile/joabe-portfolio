@@ -362,7 +362,7 @@ class _TerminalCard extends StatefulWidget {
 
 class _TerminalCardState extends State<_TerminalCard>
     with SingleTickerProviderStateMixin {
-  static const _commands = <_TerminalCommand>[
+  static const _demoCommands = <_TerminalCommand>[
     _TerminalCommand('whoami', ['joabe.granvile — backend engineer']),
     _TerminalCommand('cat stack.txt', [
       'TS · Node · NestJS · PostgreSQL · Redis',
@@ -374,17 +374,50 @@ class _TerminalCardState extends State<_TerminalCard>
     _TerminalCommand('git status', ['✓ working on distributed systems']),
   ];
 
+  static const _interactiveCommands = <_TerminalCommand>[
+    _TerminalCommand('help', [
+      'Comandos disponíveis:',
+      '  help     — mostra esta ajuda',
+      '  whoami   — quem sou eu',
+      '  stack    — minhas tecnologias',
+      '  projects — projetos no GitHub',
+      '  contact  — formas de contato',
+      '  clear    — limpa o terminal',
+    ]),
+    _TerminalCommand('whoami', ['joabe.granvile — backend engineer']),
+    _TerminalCommand('stack', [
+      'TypeScript · Node.js · NestJS',
+      'PostgreSQL · Redis · Docker · K8s',
+      'GCP · Terraform · Datadog',
+    ]),
+    _TerminalCommand('projects', [
+      'github.com/joabegranvile',
+      '  microsservices-template',
+      '  Nest_GraphQL · Auth-Login-NestJs',
+      '  encurtador-url · terraform-study',
+    ]),
+    _TerminalCommand('contact', [
+      'email: joabesoaresgranvile.soares@gmail.com',
+      'github: github.com/joabegranvile',
+      'linkedin: linkedin.com/in/joabe-granvile',
+    ]),
+  ];
+
   late final AnimationController _blink;
   Timer? _timer;
   Timer? _pauseTimer;
+  final TextEditingController _inputController = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
 
   int _commandIndex = 0;
   int _typedChars = 0;
   int _outputLines = 0;
   bool _waiting = false;
+  bool _interactive = false;
+  bool _showHint = false;
   final List<_TerminalEntry> _history = [];
 
-  _TerminalCommand get _current => _commands[_commandIndex];
+  _TerminalCommand get _current => _demoCommands[_commandIndex];
 
   @override
   void initState() {
@@ -400,12 +433,55 @@ class _TerminalCardState extends State<_TerminalCard>
   void dispose() {
     _timer?.cancel();
     _pauseTimer?.cancel();
+    _inputController.dispose();
+    _inputFocus.dispose();
     _blink.dispose();
     super.dispose();
   }
 
+  void _enableInteractive() {
+    if (_interactive || !mounted) return;
+    setState(() {
+      _interactive = true;
+      _timer?.cancel();
+      _pauseTimer?.cancel();
+      _waiting = false;
+      if (_typedChars < _current.command.length) {
+        _history.add(
+          _TerminalEntry(_current.command, List.of(_current.output)),
+        );
+      }
+      _showHint = true;
+    });
+  }
+
+  void _runCommand(String raw) {
+    final cmd = raw.trim().toLowerCase();
+    _history.add(_TerminalEntry(cmd, const []));
+
+    if (cmd == 'clear') {
+      setState(() {
+        _history.clear();
+        _showHint = true;
+      });
+      return;
+    }
+
+    final match = _interactiveCommands.firstWhere(
+      (c) => c.command == cmd,
+      orElse: () => _TerminalCommand('', [
+        'comando não encontrado: $cmd',
+        'digite "help" para ver os comandos disponíveis.',
+      ]),
+    );
+    setState(() {
+      _history.last = _TerminalEntry(cmd, match.output);
+      _showHint = false;
+    });
+  }
+
   void _tick() {
-    if (!mounted) return;
+    if (!mounted || _interactive) return;
     setState(() {
       if (_waiting) return;
 
@@ -417,13 +493,11 @@ class _TerminalCardState extends State<_TerminalCard>
       if (_outputLines < _current.output.length) {
         _outputLines++;
         if (_outputLines == _current.output.length) {
-          // Command finished: keep it in history and move to the next one.
           _history.add(
             _TerminalEntry(_current.command, List.of(_current.output)),
           );
           _commandIndex++;
-          if (_commandIndex >= _commands.length) {
-            // Reached the end: pause, clear history, restart the loop.
+          if (_commandIndex >= _demoCommands.length) {
             _waiting = true;
             _pauseTimer = Timer(const Duration(milliseconds: 3000), () {
               if (!mounted) return;
@@ -455,71 +529,121 @@ class _TerminalCardState extends State<_TerminalCard>
 
     return Transform.rotate(
       angle: -0.02 * math.pi,
-      child: Container(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _Dot(color: const Color(0xFFFF5F57)),
-                const SizedBox(width: 8),
-                _Dot(color: const Color(0xFFFEBC2E)),
-                const SizedBox(width: 8),
-                _Dot(color: const Color(0xFF28C840)),
-                const SizedBox(width: 16),
-                Text(
-                  '~/joabe  zsh',
-                  style: TextStyle(fontSize: 13, color: secondary),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            for (final entry in _history) ...[
-              _PromptLine(
-                command: entry.command,
-                accent: accent,
-                blink: _blink,
-                showCursor: false,
+      child: GestureDetector(
+        onTap: _enableInteractive,
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
-              for (final line in entry.output)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: 6),
-                  child: Text(
-                    line,
-                    style: TextStyle(fontSize: 14, color: secondary),
-                  ),
-                ),
-              const SizedBox(height: 6),
             ],
-            _PromptLine(
-              command: _current.command.substring(0, _typedChars),
-              accent: accent,
-              blink: _blink,
-              showCursor: true,
-            ),
-            for (var i = 0; i < _outputLines; i++)
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 6),
-                child: Text(
-                  _current.output[i],
-                  style: TextStyle(fontSize: 14, color: secondary),
-                ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _Dot(color: const Color(0xFFFF5F57)),
+                  const SizedBox(width: 8),
+                  _Dot(color: const Color(0xFFFEBC2E)),
+                  const SizedBox(width: 8),
+                  _Dot(color: const Color(0xFF28C840)),
+                  const SizedBox(width: 16),
+                  Text(
+                    '~/joabe  zsh',
+                    style: TextStyle(fontSize: 13, color: secondary),
+                  ),
+                ],
               ),
-          ],
+              const SizedBox(height: 20),
+              for (final entry in _history) ...[
+                _PromptLine(
+                  command: entry.command,
+                  accent: accent,
+                  blink: _blink,
+                  showCursor: false,
+                ),
+                for (final line in entry.output)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 6),
+                    child: Text(
+                      line,
+                      style: TextStyle(fontSize: 14, color: secondary),
+                    ),
+                  ),
+                const SizedBox(height: 6),
+              ],
+              if (_interactive) ...[
+                if (_showHint)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 8),
+                    child: Text(
+                      'clique e digite "help" para ver os comandos',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: secondary,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Text(
+                      '➜ ',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Expanded(
+                      child: TextField(
+                        controller: _inputController,
+                        focusNode: _inputFocus,
+                        style: const TextStyle(fontSize: 14),
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        onSubmitted: (value) {
+                          _runCommand(value);
+                          _inputController.clear();
+                        },
+                      ),
+                    ),
+                    FadeTransition(
+                      opacity: _blink,
+                      child: Container(width: 9, height: 18, color: accent),
+                    ),
+                  ],
+                ),
+              ] else ...[
+                _PromptLine(
+                  command: _current.command.substring(0, _typedChars),
+                  accent: accent,
+                  blink: _blink,
+                  showCursor: true,
+                ),
+                for (var i = 0; i < _outputLines; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 6),
+                    child: Text(
+                      _current.output[i],
+                      style: TextStyle(fontSize: 14, color: secondary),
+                    ),
+                  ),
+              ],
+            ],
+          ),
         ),
       ),
     );

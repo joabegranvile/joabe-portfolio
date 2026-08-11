@@ -6,10 +6,12 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'stores/portfolio_store.dart';
 import 'theme/app_theme.dart';
 import 'theme/colors.dart';
+import 'widgets/architecture_section.dart';
 import 'widgets/contact_section.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/projects_section.dart';
 import 'widgets/skills_section.dart';
+import 'widgets/status_section.dart';
 
 void main() {
   runApp(const JoabePortfolio());
@@ -121,6 +123,8 @@ class _HomePageState extends State<HomePage> {
                 key: _skillsKey = GlobalKey(),
                 child: SkillsSection(scrollController: _scrollController),
               ),
+              StatusSection(scrollController: _scrollController),
+              ArchitectureSection(scrollController: _scrollController),
               _SectionWrapper(
                 key: _projectsKey = GlobalKey(),
                 child: ProjectsSection(scrollController: _scrollController),
