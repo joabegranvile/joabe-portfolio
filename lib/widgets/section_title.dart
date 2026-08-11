@@ -25,8 +25,17 @@ class SectionTitle extends StatelessWidget {
           const SizedBox(height: 8),
           Text(subtitle, style: TextStyle(fontSize: 16, color: secondary)),
         ],
-        const SizedBox(height: 24),
-        Container(width: 56, height: 4, decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 20),
+        Container(
+          width: 64,
+          height: 4,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            gradient: LinearGradient(
+              colors: [primary, primary.withValues(alpha: 0.2)],
+            ),
+          ),
+        ),
       ],
     );
   }
