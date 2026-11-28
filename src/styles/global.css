@@ -41,3 +41,8 @@ input, textarea { background: var(--bg); color: var(--text); border: 1px solid v
 footer { padding: 32px 0; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--border); }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .grid.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding: 64px 20px 80px; }
+.avatar { width: 260px; height: 260px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .avatar { order: -1; width: 140px; height: 140px; } }
+.shot { width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--border); }
+.card.wide { grid-column: 1 / -1; }

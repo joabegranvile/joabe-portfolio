@@ -10,6 +10,8 @@ const cases = defineCollection({
     problem: z.string(),
     stack: z.array(z.string()),
     order: z.number(),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 

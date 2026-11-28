@@ -5,6 +5,7 @@ import { contact, whatsappUrl, site } from '../config';
 import { services, alsoServices, steps, stack } from '../data';
 
 const entries = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Content: (await render(c)).Content })));
 ---
 <Base>
@@ -13,6 +14,7 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
       <strong>{site.name}</strong>
       <ul>
         <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#sobre">Sobre</a></li>
         <li><a href="#casos">Casos</a></li>
         <li><a href="#processo">Como trabalho</a></li>
         <li><a href="#contato">Contato</a></li>
@@ -21,17 +23,20 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
   </header>
 
   <main>
-    <div class="wrap" style="padding: 64px 20px 80px;">
-      <p class="eyebrow">Backend · Cloud · Agentes de IA</p>
-      <h1>Software que funciona em produção, do MVP à escala.</h1>
-      <p class="lead" style="margin-top: 20px;">
-        Desenvolvo APIs, integrações, infraestrutura em cloud e agentes de IA para empresas
-        que precisam resolver um problema real, com código testado e entregas toda semana.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="#contato">Pedir orçamento</a>
-        <a class="btn" href={whatsappUrl} target="_blank" rel="noopener">Falar no WhatsApp</a>
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">Backend · Cloud · Agentes de IA</p>
+        <h1>Tiro seu sistema do papel e mantenho ele rodando.</h1>
+        <p class="lead" style="margin-top: 20px;">
+          Sou Joabe, engenheiro de software. Construo APIs, integrações, infraestrutura em cloud
+          e agentes de IA para empresas que precisam de software confiável, com entregas toda semana.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#contato">Pedir orçamento</a>
+          <a class="btn" href={whatsappUrl} target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
       </div>
+      <img class="avatar" src={`${base}/joabe.webp`} alt="Foto de Joabe Granvile" width="320" height="320" fetchpriority="high" />
     </div>
 
     <section id="servicos">
@@ -58,7 +63,10 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
         <p class="sub">Sistemas que construí e que estão rodando.</p>
         <div class="grid">
           {cases.map(({ data, Content }) => (
-            <article class="card">
+            <article class={data.image ? "card wide" : "card"}>
+              {data.image && (
+                <img class="shot" src={`${base}/${data.image}`} alt={data.imageAlt ?? ''} loading="lazy" width="1104" height="769" />
+              )}
               <h3>{data.title}</h3>
               <p><strong>{data.summary}</strong></p>
               <p style="margin-top: 8px;"><em>Problema:</em> {data.problem}</p>
@@ -67,6 +75,21 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
             </article>
           ))}
         </div>
+      </div>
+    </section>
+
+    <section id="sobre">
+      <div class="wrap">
+        <h2>Sobre mim</h2>
+        <p class="lead" style="margin-top: 16px;">
+          Trabalho com backend em produção: microsserviços, pagamentos (PIX, boleto, transferências),
+          e-commerce e ERP. Hoje atuo com Node.js, NestJS e Go sobre GCP e AWS, com Kubernetes,
+          Terraform e observabilidade com Datadog. Nos últimos projetos, uso agentes de IA para
+          automatizar desenvolvimento, revisão e testes, e levo isso para os sistemas dos clientes.
+        </p>
+        <p class="lead" style="margin-top: 16px;">
+          Moro em Mato Grosso e atendo remotamente empresas de todo o Brasil.
+        </p>
       </div>
     </section>
 

@@ -11,7 +11,7 @@ export const whatsappUrl = `https://wa.me/${contact.whatsappNumber}?text=${encod
 
 export const site = {
   name: 'Joabe Granvile',
-  title: 'Joabe Granvile — Backend, Cloud e Agentes de IA',
+  title: 'Joabe Granvile — Backend, Cloud e IA para empresas',
   description:
     'Desenvolvimento de APIs, integrações, infraestrutura em cloud e agentes de IA para empresas. Do MVP à produção.',
 };
