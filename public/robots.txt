@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://joabegranvile.github.io/joabe-portfolio/sitemap-index.xml
