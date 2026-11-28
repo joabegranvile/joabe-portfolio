@@ -1,0 +1,125 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { contact, whatsappUrl, site } from '../config';
+import { services, alsoServices, steps, stack } from '../data';
+
+const entries = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Content: (await render(c)).Content })));
+---
+<Base>
+  <header class="wrap">
+    <nav aria-label="Principal">
+      <strong>{site.name}</strong>
+      <ul>
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#casos">Casos</a></li>
+        <li><a href="#processo">Como trabalho</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap" style="padding: 64px 20px 80px;">
+      <p class="eyebrow">Backend · Cloud · Agentes de IA</p>
+      <h1>Software que funciona em produção, do MVP à escala.</h1>
+      <p class="lead" style="margin-top: 20px;">
+        Desenvolvo APIs, integrações, infraestrutura em cloud e agentes de IA para empresas
+        que precisam resolver um problema real, com código testado e entregas toda semana.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#contato">Pedir orçamento</a>
+        <a class="btn" href={whatsappUrl} target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+
+    <section id="servicos">
+      <div class="wrap">
+        <h2>Serviços</h2>
+        <p class="sub">O que eu resolvo para a sua empresa.</p>
+        <div class="grid two">
+          {services.map((s) => (
+            <article class="card">
+              <h3>{s.title}</h3>
+              <p>{s.pain}</p>
+              <ul>{s.deliver.map((d) => <li>{d}</li>)}</ul>
+              <a class="btn" href="#contato">Quero isso</a>
+            </article>
+          ))}
+        </div>
+        <p class="sub" style="margin: 24px 0 0;">Também atendo: {alsoServices.join(' · ')}.</p>
+      </div>
+    </section>
+
+    <section id="casos">
+      <div class="wrap">
+        <h2>Casos</h2>
+        <p class="sub">Sistemas que construí e que estão rodando.</p>
+        <div class="grid">
+          {cases.map(({ data, Content }) => (
+            <article class="card">
+              <h3>{data.title}</h3>
+              <p><strong>{data.summary}</strong></p>
+              <p style="margin-top: 8px;"><em>Problema:</em> {data.problem}</p>
+              <div style="margin-top: 8px; color: var(--muted);"><Content /></div>
+              <div class="tags">{data.stack.map((t) => <span class="tag">{t}</span>)}</div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="processo">
+      <div class="wrap">
+        <h2>Como trabalho</h2>
+        <p class="sub">Sem surpresa no prazo nem no valor.</p>
+        <div class="grid four">
+          {steps.map((s, i) => (
+            <div class="card">
+              <p class="eyebrow">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap">
+        <h2>Stack</h2>
+        <div class="tags" style="margin-top: 16px;">{stack.map((t) => <span class="tag">{t}</span>)}</div>
+      </div>
+    </section>
+
+    <section id="contato">
+      <div class="wrap grid" style="align-items: start;">
+        <div>
+          <h2>Vamos conversar</h2>
+          <p class="sub">Conte o problema. Respondo em até 1 dia útil.</p>
+          <div class="actions" style="margin-top: 0;">
+            <a class="btn primary" href={whatsappUrl} target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn" href={`mailto:${contact.email}`}>{contact.email}</a>
+          </div>
+          <div class="actions">
+            <a href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={contact.github} target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <form class="card" action={`https://formspree.io/f/${contact.formspreeId}`} method="POST">
+          <label>Nome <input name="name" required autocomplete="name" /></label>
+          <label>E-mail <input name="email" type="email" required autocomplete="email" /></label>
+          <label>Empresa <input name="company" autocomplete="organization" /></label>
+          <label>O que você precisa? <textarea name="message" rows="5" required></textarea></label>
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+          <button class="btn primary" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© {new Date().getFullYear()} {site.name}</div>
+  </footer>
+</Base>

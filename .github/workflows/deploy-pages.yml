@@ -1,4 +1,4 @@
-name: Deploy Flutter Web to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -20,23 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
+      - uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: flutter pub get
+        run: bun install --frozen-lockfile
 
-      - name: Generate MobX code
-        run: dart run build_runner build --delete-conflicting-outputs
-
-      - name: Build web
-        run: flutter build web --release --base-href /joabe-portfolio/
+      - name: Build
+        run: bun run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: dist
 
   deploy:
     needs: build

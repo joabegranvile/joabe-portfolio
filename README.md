@@ -1,46 +1,31 @@
 # Joabe Portfolio
 
-Portfólio pessoal de [Joabe Granvile](https://github.com/joabegranvile) — desenvolvedor backend focado em sistemas distribuídos e microsserviços.
+Site de serviços de [Joabe Granvile](https://github.com/joabegranvile): backend, cloud e agentes de IA.
 
-Feito com **Flutter web** + **MobX** (store de reatividade), tema dark, deploy automático no **GitHub Pages** via GitHub Actions.
-
-## Funcionalidades
-
-- Seções: Início (hero), Stack, Projetos, Contato
-- Tema dark/light alternável via store MobX
-- Card de terminal animado no hero
-- Projetos reais do GitHub com tags e links
-- Layout responsivo (mobile / desktop)
-
-## Stack
-
-- Flutter 3.44+ (web)
-- MobX + flutter_mobx (estado reativo)
-- google_fonts, url_launcher, http
+Feito com **Astro** (HTML estático, sem JavaScript no cliente), deploy automático no **GitHub Pages** via GitHub Actions.
 
 ## Rodar localmente
 
 ```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-flutter run -d chrome
+bun install
+bun run dev
 ```
 
-## Build web
+## Build
 
 ```bash
-flutter build web --release --base-href /joabe-portfolio/
+bun run build
 ```
 
-O deploy acontece automaticamente no push para `main` (`.github/workflows/deploy-pages.yml`).
+`build` roda `astro check` (tipos) antes do `astro build`. Saída em `dist/`.
 
-## Estrutura
+## Onde editar
 
-```
-lib/
-├── data/        → dados estáticos (projetos, skills)
-├── models/      → modelos
-├── stores/      → stores MobX
-├── theme/       → cores e tema
-└── widgets/     → seções e componentes
-```
+- `src/config.ts`: contato (WhatsApp, e-mail, Formspree), título e descrição do site
+- `src/data.ts`: serviços, etapas e stack
+- `src/content/cases/*.md`: um arquivo por caso; `order` define a posição
+- `src/pages/index.astro`: estrutura da página
+
+O formulário envia para o [Formspree](https://formspree.io); o ID do formulário fica em `src/config.ts`.
+
+O deploy acontece no push para `main` (`.github/workflows/deploy-pages.yml`).
