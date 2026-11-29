@@ -46,3 +46,18 @@ footer { padding: 32px 0; color: var(--muted); font-size: .9rem; border-top: 1px
 @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .avatar { order: -1; width: 140px; height: 140px; } }
 .shot { width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--border); }
 .card.wide { grid-column: 1 / -1; }
+.post-card { text-decoration: none; display: block; }
+.post-card:hover { border-color: var(--accent); }
+.prose-wrap { max-width: 760px; padding-top: 32px; padding-bottom: 72px; }
+.prose h1 { margin: 8px 0 16px; }
+.prose .lead { margin-bottom: 32px; }
+.prose h2 { margin: 40px 0 12px; }
+.prose h3 { margin: 28px 0 8px; }
+.prose p, .prose ul, .prose ol { margin-bottom: 16px; }
+.prose li { margin-bottom: 6px; }
+.prose a { color: var(--accent); }
+.prose code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+.prose pre { background: var(--surface) !important; border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin-bottom: 16px; font-size: .9rem; }
+.prose pre code { background: none; border: 0; padding: 0; }
+.prose blockquote { border-left: 3px solid var(--accent); padding-left: 16px; color: var(--muted); margin-bottom: 16px; }
+.cta { margin-top: 48px; }
