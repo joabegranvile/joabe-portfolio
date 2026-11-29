@@ -15,4 +15,14 @@ const cases = defineCollection({
   }),
 });
 
-export const collections = { cases };
+const posts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()),
+  }),
+});
+
+export const collections = { cases, posts };

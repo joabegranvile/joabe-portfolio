@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { sortedPosts, formatDate } from '../../posts';
+import { site } from '../../config';
+
+const posts = await sortedPosts();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title={`Blog — ${site.name}`} description="Artigos sobre backend, cloud e agentes de IA, a partir de problemas reais.">
+  <main class="wrap prose-wrap">
+    <h1>Blog</h1>
+    <p class="lead" style="margin: 12px 0 40px;">Como resolvi problemas reais, com código e decisões.</p>
+    {posts.length === 0 && <p class="sub">Os primeiros artigos chegam em breve.</p>}
+    <div class="grid" style="grid-template-columns: 1fr;">
+      {posts.map((p) => (
+        <a class="card post-card" href={`${base}/blog/${p.id}/`}>
+          <p class="eyebrow">{formatDate(p.data.date)}</p>
+          <h2 style="font-size: 1.3rem;">{p.data.title}</h2>
+          <p>{p.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </main>
+</Base>

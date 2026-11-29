@@ -1,27 +1,17 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { contact, whatsappUrl, site } from '../config';
+import { contact, whatsappUrl } from '../config';
 import { services, alsoServices, steps, stack } from '../data';
+import { sortedPosts, formatDate } from '../posts';
+
+const posts = (await sortedPosts()).slice(0, 3);
 
 const entries = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Content: (await render(c)).Content })));
 ---
 <Base>
-  <header class="wrap">
-    <nav aria-label="Principal">
-      <strong>{site.name}</strong>
-      <ul>
-        <li><a href="#servicos">Serviços</a></li>
-        <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#casos">Casos</a></li>
-        <li><a href="#processo">Como trabalho</a></li>
-        <li><a href="#contato">Contato</a></li>
-      </ul>
-    </nav>
-  </header>
-
   <main>
     <div class="wrap hero">
       <div>
@@ -109,6 +99,23 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
       </div>
     </section>
 
+    {posts.length > 0 && <section id="blog">
+      <div class="wrap">
+        <h2>Artigos</h2>
+        <p class="sub">Como resolvi problemas reais, com código e decisões.</p>
+        <div class="grid">
+          {posts.map((p) => (
+            <a class="card post-card" href={`${base}/blog/${p.id}/`}>
+              <p class="eyebrow">{formatDate(p.data.date)}</p>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+            </a>
+          ))}
+        </div>
+        <p style="margin-top: 20px;"><a href={`${base}/blog/`}>Ver todos os artigos →</a></p>
+      </div>
+    </section>}
+
     <section id="stack">
       <div class="wrap">
         <h2>Stack</h2>
@@ -141,8 +148,4 @@ const cases = await Promise.all(entries.map(async (c) => ({ data: c.data, Conten
       </div>
     </section>
   </main>
-
-  <footer>
-    <div class="wrap">© {new Date().getFullYear()} {site.name}</div>
-  </footer>
 </Base>
